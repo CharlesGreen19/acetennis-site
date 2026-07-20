@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ACE — Professional Line Calls for Every Tennis Player</title>
+<meta name="description" content="Stop arguing about line calls. ACE uses on-device AI to review every contested shot in under 2 seconds. Join the waitlist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,300;0,400;0,600;0,700;0,800;0,900;1,800&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #06080b;
+  --bg2: #0c1018;
+  --surface: #111820;
+  --card: #161e28;
+  --accent: #dcff45;
+  --accent-dim: rgba(220,255,69,0.12);
+  --accent-glow: rgba(220,255,69,0.25);
+  --red: #ff4f4f;
+  --blue: #3d8eff;
+  --text: #edf0f4;
+  --muted: #5c6878;
+  --muted2: #8a98a8;
+  --border: rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.1);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Barlow', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* Custom cursor */
+.cursor {
+  position: fixed; width: 10px; height: 10px;
+  background: var(--accent); border-radius: 50%;
+  pointer-events: none; z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: transform 0.1s, width 0.2s, height 0.2s, opacity 0.2s;
+  mix-blend-mode: difference;
+}
+.cursor-ring {
+  position: fixed; width: 36px; height: 36px;
+  border: 1px solid rgba(220,255,69,0.4); border-radius: 50%;
+  pointer-events: none; z-index: 9998;
+  transform: translate(-50%,-50%);
+  transition: transform 0.12s ease-out, width 0.25s, height 0.25s, border-color 0.2s;
+}
+body:has(a:hover) .cursor, body:has(button:hover) .cursor { width: 20px; height: 20px; }
+body:has(a:hover) .cursor-ring, body:has(button:hover) .cursor-ring { width: 56px; height: 56px; border-color: var(--accent); }
+
+/* ============ NAV ============ */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 20px 40px;
+  display: flex; justify-content: space-between; align-items: center;
+  background: linear-gradient(180deg, rgba(6,8,11,0.95) 0%, transparent 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.nav-logo {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 28px; font-weight: 900; letter-spacing: 0.22em;
+  color: var(--accent); text-decoration: none;
+  text-shadow: 0 0 30px rgba(220,255,69,0.35);
+}
+.nav-right { display: flex; align-items: center; gap: 32px; }
+.nav-link {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.15em;
+  text-transform: uppercase; color: var(--muted2); text-decoration: none;
+  transition: color 0.2s;
+}
+.nav-link:hover { color: var(--text); }
+.nav-cta {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+  background: var(--accent); color: #06080b; border: none;
+  padding: 10px 22px; border-radius: 8px; cursor: none;
+  transition: all 0.2s; text-decoration: none;
+}
+.nav-cta:hover { background: #d4f558; transform: translateY(-1px); }
+
+/* ============ HERO ============ */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  text-align: center;
+  padding: 120px 24px 80px;
+  position: relative; overflow: hidden;
+}
+
+/* Animated court background */
+.hero-court {
+  position: absolute; inset: 0;
+  opacity: 1;
+}
+.hero-court svg {
+  width: 100%; height: 100%;
+  position: absolute; inset: 0;
+}
+
+/* Spotlight */
+.hero-spotlight {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 50% at 50% 45%, rgba(220,255,69,0.06) 0%, transparent 70%);
+}
+
+/* Grain overlay */
+.grain {
+  position: fixed; inset: -200%;
+  width: 400%; height: 400%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 1; opacity: 0.4;
+  animation: grainShift 0.5s steps(2) infinite;
+}
+@keyframes grainShift {
+  0% { transform: translate(0,0); }
+  25% { transform: translate(-2%,-3%); }
+  50% { transform: translate(1%,2%); }
+  75% { transform: translate(-1%,1%); }
+  100% { transform: translate(2%,-1%); }
+}
+
+.hero-content { position: relative; z-index: 2; max-width: 900px; }
+
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.25em; text-transform: uppercase;
+  color: var(--muted2); margin-bottom: 28px;
+  padding: 8px 16px; border: 1px solid var(--border2); border-radius: 20px;
+  background: rgba(255,255,255,0.03);
+  opacity: 0; animation: fadeUp 0.7s 0.2s ease forwards;
+}
+.eyebrow-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 8px var(--accent);
+  animation: dotPulse 2s ease-in-out infinite;
+}
+@keyframes dotPulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+.hero-headline {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900; line-height: 0.88;
+  text-transform: uppercase; letter-spacing: -0.01em;
+  margin-bottom: 28px;
+  opacity: 0; animation: fadeUp 0.8s 0.35s ease forwards;
+}
+.hero-headline .line1 { font-size: clamp(72px, 14vw, 160px); color: var(--text); display: block; }
+.hero-headline .line2 {
+  font-size: clamp(72px, 14vw, 160px);
+  color: var(--accent);
+  display: block;
+  text-shadow: 0 0 80px rgba(220,255,69,0.3), 0 0 160px rgba(220,255,69,0.15);
+}
+.hero-headline .line3 { font-size: clamp(72px, 14vw, 160px); color: var(--text); display: block; }
+
+.hero-sub {
+  font-size: clamp(16px, 2.5vw, 21px); font-weight: 300; line-height: 1.6;
+  color: var(--muted2); max-width: 560px; margin: 0 auto 48px;
+  opacity: 0; animation: fadeUp 0.8s 0.5s ease forwards;
+}
+.hero-sub strong { color: var(--text); font-weight: 500; }
+
+/* WAITLIST FORM */
+.waitlist-form {
+  display: flex; gap: 0; max-width: 480px; margin: 0 auto 20px;
+  opacity: 0; animation: fadeUp 0.8s 0.65s ease forwards;
+}
+.waitlist-input {
+  flex: 1; background: rgba(255,255,255,0.06); border: 1px solid var(--border2);
+  border-right: none; border-radius: 12px 0 0 12px;
+  padding: 16px 20px; font-size: 15px; font-family: 'Barlow', sans-serif;
+  color: var(--text); outline: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+.waitlist-input::placeholder { color: var(--muted); }
+.waitlist-input:focus { border-color: rgba(220,255,69,0.4); background: rgba(255,255,255,0.08); }
+.waitlist-btn {
+  background: var(--accent); color: #06080b; border: none;
+  padding: 16px 28px; border-radius: 0 12px 12px 0;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 15px; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase;
+  cursor: none; white-space: nowrap; transition: all 0.2s;
+}
+.waitlist-btn:hover { background: #d4f558; }
+.waitlist-btn:active { transform: scale(0.98); }
+
+.form-note {
+  font-size: 12px; color: var(--muted); text-align: center;
+  opacity: 0; animation: fadeUp 0.8s 0.75s ease forwards;
+}
+
+/* Success state */
+.form-success {
+  display: none; text-align: center; padding: 20px;
+  background: rgba(220,255,69,0.08); border: 1px solid rgba(220,255,69,0.25);
+  border-radius: 12px; max-width: 480px; margin: 0 auto 20px;
+}
+.form-success.show { display: block; }
+.success-icon { font-size: 32px; margin-bottom: 8px; }
+.success-title { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 800; color: var(--accent); letter-spacing: 0.06em; }
+.success-sub { font-size: 14px; color: var(--muted2); margin-top: 4px; }
+
+/* Waitlist counter */
+.waitlist-count {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  margin-top: 32px; font-size: 13px; color: var(--muted);
+  opacity: 0; animation: fadeUp 0.8s 0.85s ease forwards;
+}
+.count-avatars { display: flex; }
+.count-avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--bg); margin-left: -8px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Barlow Condensed', sans-serif; font-size: 10px; font-weight: 800;
+}
+.count-avatar:first-child { margin-left: 0; }
+.count-num { font-weight: 500; color: var(--text); }
+
+/* Scroll indicator */
+.scroll-indicator {
+  position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  opacity: 0; animation: fadeIn 1s 1.2s ease forwards; z-index: 2;
+}
+.scroll-line {
+  width: 1px; height: 48px; background: linear-gradient(180deg, var(--accent) 0%, transparent 100%);
+  animation: scrollLine 2s ease-in-out infinite;
+}
+@keyframes scrollLine { 0%,100%{transform:scaleY(1);opacity:1} 50%{transform:scaleY(0.5);opacity:0.5} }
+.scroll-text { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+/* ============ PROBLEM SECTION ============ */
+.section-problem {
+  padding: 120px 40px;
+  max-width: 1100px; margin: 0 auto;
+  position: relative; z-index: 2;
+}
+
+.section-label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.25em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 20px; display: block;
+}
+
+.problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+
+.problem-left {}
+.problem-headline {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(40px, 5vw, 64px); font-weight: 900; line-height: 1;
+  text-transform: uppercase; letter-spacing: 0.01em; margin-bottom: 24px;
+}
+.problem-headline em { font-style: italic; color: var(--accent); }
+.problem-body { font-size: 17px; color: var(--muted2); line-height: 1.7; font-weight: 300; }
+.problem-body strong { color: var(--text); font-weight: 500; }
+.problem-body p + p { margin-top: 16px; }
+
+.problem-quote {
+  background: var(--card); border-radius: 16px; padding: 28px;
+  border: 1px solid var(--border); position: relative;
+}
+.problem-quote::before {
+  content: '"'; position: absolute; top: -20px; left: 24px;
+  font-family: 'Barlow Condensed', sans-serif; font-size: 80px; font-weight: 900;
+  color: var(--accent); line-height: 1; opacity: 0.6;
+}
+.quote-text {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 22px; font-weight: 700; line-height: 1.4;
+  color: var(--text); font-style: italic; margin-bottom: 16px;
+}
+.quote-attr { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 10px; }
+.quote-attr-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: linear-gradient(135deg, #3d8eff, #dcff45);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 800; color: #06080b;
+}
+
+/* ============ HOW IT WORKS ============ */
+.section-how {
+  padding: 120px 40px;
+  background: var(--bg2);
+  position: relative; overflow: hidden; z-index: 2;
+}
+.section-how::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border2) 30%, var(--border2) 70%, transparent);
+}
+.section-how::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border2) 30%, var(--border2) 70%, transparent);
+}
+
+.how-inner { max-width: 1100px; margin: 0 auto; }
+
+.how-header { text-align: center; margin-bottom: 72px; }
+.how-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(40px, 6vw, 72px); font-weight: 900; text-transform: uppercase;
+  line-height: 0.95; letter-spacing: 0.02em;
+}
+.how-title span { color: var(--accent); }
+.how-sub { font-size: 17px; color: var(--muted2); margin-top: 16px; font-weight: 300; }
+
+.steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+.step-card {
+  background: var(--card); padding: 40px 32px;
+  border: 1px solid var(--border);
+  transition: border-color 0.3s, background 0.3s;
+  position: relative; overflow: hidden;
+}
+.step-card:first-child { border-radius: 16px 0 0 16px; }
+.step-card:last-child { border-radius: 0 16px 16px 0; }
+.step-card:hover { border-color: rgba(220,255,69,0.2); background: rgba(220,255,69,0.03); }
+.step-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: var(--accent); transform: scaleX(0); transform-origin: left;
+  transition: transform 0.4s ease;
+}
+.step-card:hover::before { transform: scaleX(1); }
+.step-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 72px; font-weight: 900; line-height: 1;
+  color: rgba(220,255,69,0.08); margin-bottom: 20px;
+  transition: color 0.3s;
+}
+.step-card:hover .step-num { color: rgba(220,255,69,0.15); }
+.step-icon { font-size: 32px; margin-bottom: 16px; }
+.step-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 26px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.04em; color: var(--text); margin-bottom: 12px;
+}
+.step-body { font-size: 15px; color: var(--muted2); line-height: 1.65; font-weight: 300; }
+.step-body strong { color: var(--text); font-weight: 500; }
+
+/* ============ FEATURES ============ */
+.section-features {
+  padding: 120px 40px;
+  max-width: 1100px; margin: 0 auto;
+  position: relative; z-index: 2;
+}
+
+.features-header { margin-bottom: 64px; }
+.features-headline {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(40px, 5.5vw, 68px); font-weight: 900; text-transform: uppercase;
+  line-height: 0.95; letter-spacing: 0.01em; max-width: 640px;
+}
+.features-headline em { font-style: italic; color: var(--accent); }
+
+.features-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+
+.feature-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 32px; transition: all 0.3s; position: relative; overflow: hidden;
+}
+.feature-card:hover { border-color: rgba(220,255,69,0.2); transform: translateY(-2px); }
+.feature-card.featured {
+  grid-column: span 2;
+  background: linear-gradient(135deg, rgba(220,255,69,0.06) 0%, var(--card) 60%);
+  border-color: rgba(220,255,69,0.2);
+  display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center;
+}
+.feature-icon { font-size: 36px; margin-bottom: 16px; }
+.feature-tag {
+  display: inline-block; margin-bottom: 12px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 4px;
+  background: rgba(220,255,69,0.1); color: var(--accent); border: 1px solid rgba(220,255,69,0.2);
+}
+.feature-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 24px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.04em; color: var(--text); margin-bottom: 10px;
+}
+.feature-body { font-size: 14px; color: var(--muted2); line-height: 1.65; font-weight: 300; }
+.feature-body strong { color: var(--text); font-weight: 500; }
+
+/* Featured card visual - mini phone mockup */
+.feat-visual {
+  background: #08101a; border-radius: 20px; padding: 16px;
+  border: 1px solid rgba(255,255,255,0.08); position: relative; overflow: hidden;
+}
+.feat-court-mini {
+  width: 100%; aspect-ratio: 16/9; background: #060f1a;
+  border-radius: 10px; position: relative; overflow: hidden; margin-bottom: 12px;
+}
+.feat-verdict {
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(220,255,69,0.08); border: 1px solid rgba(220,255,69,0.2);
+  border-radius: 8px; padding: 10px 14px;
+}
+.fv-badge {
+  font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 900;
+  color: var(--accent); letter-spacing: 0.08em;
+}
+.fv-detail { text-align: right; }
+.fv-dist { font-size: 12px; color: var(--muted2); }
+.fv-conf { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 700; color: var(--accent); }
+.feat-ball {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--accent); position: absolute;
+  box-shadow: 0 0 10px var(--accent);
+  animation: featBallMove 3s ease-in-out infinite;
+}
+@keyframes featBallMove {
+  0%{top:20%;left:10%;opacity:0}
+  15%{opacity:1}
+  65%{top:65%;left:62%}
+  80%{top:68%;left:65%;box-shadow:0 0 18px var(--accent)}
+  100%{top:68%;left:65%;opacity:0.6}
+}
+.feat-trail {
+  position:absolute;top:20%;left:10%;width:55%;height:1.5px;
+  background:linear-gradient(90deg,transparent,rgba(220,255,69,0.5));
+  transform:rotate(25deg);transform-origin:left center;
+  animation:trailAppear 3s ease-in-out infinite;
+}
+@keyframes trailAppear{0%,10%{opacity:0}30%{opacity:1}70%,100%{opacity:0}}
+.feat-ring {
+  width:18px;height:18px;border-radius:50%;
+  border:1.5px solid var(--accent);position:absolute;top:64%;left:60%;
+  animation:ringGrow 3s ease-in-out infinite;
+}
+@keyframes ringGrow{0%,55%{transform:scale(0);opacity:0}70%{transform:scale(1);opacity:1}100%{transform:scale(1.6);opacity:0}}
+.feat-baseline {
+  position:absolute;bottom:20%;left:45%;right:0;height:1.5px;
+  background:rgba(255,255,255,0.25);
+}
+
+/* ============ OFFLINE BANNER ============ */
+.section-offline {
+  padding: 80px 40px;
+  background: var(--bg2);
+  position: relative; z-index: 2;
+}
+.section-offline::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border2) 30%, var(--border2) 70%, transparent);
+}
+.offline-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+}
+.offline-left {}
+.offline-headline {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(36px, 4.5vw, 56px); font-weight: 900; text-transform: uppercase;
+  line-height: 0.95; letter-spacing: 0.02em; margin-bottom: 20px;
+}
+.offline-headline span { color: var(--accent); }
+.offline-body { font-size: 16px; color: var(--muted2); line-height: 1.7; font-weight: 300; }
+.offline-body strong { color: var(--text); font-weight: 500; }
+.offline-stats { display: flex; gap: 32px; margin-top: 32px; }
+.offline-stat {}
+.offline-stat-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 40px; font-weight: 900; color: var(--accent); line-height: 1;
+}
+.offline-stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 4px; }
+
+.tech-chips { display: flex; flex-direction: column; gap: 10px; }
+.tech-chip {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 16px 20px; transition: border-color 0.2s;
+}
+.tech-chip:hover { border-color: rgba(220,255,69,0.2); }
+.tech-chip-icon {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: rgba(220,255,69,0.1); display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.tech-chip-text {}
+.tech-chip-title { font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: 0.04em; }
+.tech-chip-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* ============ SOCIAL PROOF ============ */
+.section-social {
+  padding: 120px 40px;
+  max-width: 1100px; margin: 0 auto;
+  position: relative; z-index: 2;
+}
+.social-header { text-align: center; margin-bottom: 64px; }
+.social-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(36px, 5vw, 60px); font-weight: 900; text-transform: uppercase;
+  letter-spacing: 0.02em; line-height: 0.95;
+}
+.social-title span { color: var(--accent); }
+
+.testimonials { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.testimonial {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 28px; transition: all 0.3s;
+}
+.testimonial:hover { border-color: rgba(220,255,69,0.15); transform: translateY(-2px); }
+.t-stars { color: var(--accent); font-size: 14px; letter-spacing: 2px; margin-bottom: 14px; }
+.t-text { font-size: 15px; color: var(--muted2); line-height: 1.65; font-weight: 300; margin-bottom: 20px; font-style: italic; }
+.t-text strong { color: var(--text); font-weight: 500; font-style: normal; }
+.t-author { display: flex; align-items: center; gap: 10px; }
+.t-avatar {
+  width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 800;
+}
+.t-name { font-size: 14px; font-weight: 500; color: var(--text); }
+.t-role { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+/* ============ PRICING TEASER ============ */
+.section-pricing {
+  padding: 80px 40px;
+  background: var(--bg2);
+  position: relative; z-index: 2;
+}
+.section-pricing::before {
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--border2) 30%,var(--border2) 70%,transparent);
+}
+.pricing-inner { max-width: 900px; margin: 0 auto; text-align: center; }
+.pricing-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(36px, 5vw, 56px); font-weight: 900; text-transform: uppercase;
+  line-height: 0.95; margin-bottom: 16px;
+}
+.pricing-sub { font-size: 16px; color: var(--muted2); margin-bottom: 40px; font-weight: 300; }
+.pricing-cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+.pricing-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px 24px;
+}
+.pricing-card.featured { border-color: rgba(220,255,69,0.35); background: rgba(220,255,69,0.05); }
+.pc-name { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.pc-price { font-family: 'Barlow Condensed', sans-serif; font-size: 42px; font-weight: 900; color: var(--text); line-height: 1; }
+.pc-price span { font-size: 18px; color: var(--muted2); font-weight: 400; }
+.pc-desc { font-size: 13px; color: var(--muted); margin-top: 6px; margin-bottom: 16px; }
+.pc-features { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.pc-feat { font-size: 13px; color: var(--muted2); display: flex; gap: 8px; }
+.pc-feat::before { content: '–'; color: var(--accent); flex-shrink: 0; }
+.pricing-card.featured .pc-feat::before { content: '✓'; }
+.pricing-note { font-size: 12px; color: var(--muted); }
+.pricing-note strong { color: var(--accent); }
+
+/* ============ FINAL CTA ============ */
+.section-cta {
+  padding: 140px 40px;
+  text-align: center; position: relative; overflow: hidden; z-index: 2;
+}
+.cta-glow {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: 600px; height: 400px;
+  background: radial-gradient(ellipse, rgba(220,255,69,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.cta-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(56px, 10vw, 120px); font-weight: 900; text-transform: uppercase;
+  line-height: 0.88; letter-spacing: 0.01em; margin-bottom: 24px; position: relative;
+}
+.cta-title .big { color: var(--accent); display: block; text-shadow: 0 0 80px rgba(220,255,69,0.25); }
+.cta-sub {
+  font-size: 18px; color: var(--muted2); max-width: 480px; margin: 0 auto 48px;
+  line-height: 1.6; font-weight: 300; position: relative;
+}
+.cta-form-wrap { max-width: 480px; margin: 0 auto; position: relative; }
+.cta-note { font-size: 12px; color: var(--muted); margin-top: 14px; }
+
+/* ============ FOOTER ============ */
+footer {
+  padding: 40px 40px 60px;
+  border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 20px; position: relative; z-index: 2;
+  max-width: 1100px; margin: 0 auto;
+}
+.footer-logo {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 24px; font-weight: 900; letter-spacing: 0.2em; color: var(--accent);
+}
+.footer-links { display: flex; gap: 28px; }
+.footer-link { font-size: 13px; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+.footer-link:hover { color: var(--text); }
+.footer-copy { font-size: 12px; color: var(--muted); }
+
+/* ============ REVEAL ANIMATIONS ============ */
+.reveal {
+  opacity: 0; transform: translateY(32px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 768px) {
+  nav { padding: 16px 20px; }
+  .nav-right .nav-link { display: none; }
+  .problem-grid, .offline-inner, .testimonials { grid-template-columns: 1fr; gap: 40px; }
+  .features-grid { grid-template-columns: 1fr; }
+  .feature-card.featured { grid-column: span 1; grid-template-columns: 1fr; }
+  .steps-grid { grid-template-columns: 1fr; }
+  .step-card:first-child, .step-card:last-child { border-radius: 16px; }
+  .pricing-cards { grid-template-columns: 1fr; }
+  .section-problem, .section-features, .section-social, .section-cta { padding: 80px 20px; }
+  .section-how, .section-offline, .section-pricing { padding: 80px 20px; }
+  .waitlist-form { flex-direction: column; }
+  .waitlist-input { border-right: 1px solid var(--border2); border-radius: 12px; border-bottom: none; border-radius: 12px 12px 0 0; }
+  .waitlist-btn { border-radius: 0 0 12px 12px; }
+  body { cursor: auto; }
+  .cursor, .cursor-ring { display: none; }
+  .footer-links { gap: 16px; }
+  footer { padding: 32px 20px 48px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<!-- Grain overlay -->
+<div class="grain"></div>
+
+<!-- ============ NAV ============ -->
+<nav>
+  <a href="#" class="nav-logo">ACE</a>
+  <div class="nav-right">
+    <a href="#how" class="nav-link">How it works</a>
+    <a href="#features" class="nav-link">Features</a>
+    <a href="#pricing" class="nav-link">Pricing</a>
+    <a href="#waitlist" class="nav-cta">Join waitlist</a>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <!-- Animated court background -->
+  <div class="hero-court">
+    <svg viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Court outline -->
+      <rect x="200" y="120" width="1000" height="660" stroke="rgba(255,255,255,0.05)" stroke-width="2"/>
+      <!-- Net -->
+      <line x1="200" y1="450" x2="1200" y2="450" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+      <!-- Center line -->
+      <line x1="700" y1="120" x2="700" y2="780" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+      <!-- Service boxes -->
+      <line x1="310" y1="225" x2="1090" y2="225" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+      <line x1="310" y1="675" x2="1090" y2="675" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+      <line x1="310" y1="225" x2="310" y2="675" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+      <line x1="1090" y1="225" x2="1090" y2="675" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+      <!-- Animated ball trajectory -->
+      <circle r="8" fill="#dcff45" opacity="0.7" filter="url(#glow)">
+        <animateMotion dur="4s" repeatCount="indefinite" keyTimes="0;0.1;0.6;0.65;1" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0 0 1 1;0 0 1 1">
+          <mpath>
+            <path d="M 350 250 Q 700 350 1050 680"/>
+          </mpath>
+        </animateMotion>
+        <animate attributeName="opacity" values="0;0.9;0.9;0.4;0" dur="4s" repeatCount="indefinite" keyTimes="0;0.1;0.55;0.65;1"/>
+      </circle>
+      <defs>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="4" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <!-- Landing indicator -->
+      <circle cx="1050" cy="680" r="16" stroke="#dcff45" stroke-width="1.5" fill="none" opacity="0">
+        <animate attributeName="opacity" values="0;0;0;0.8;0" dur="4s" repeatCount="indefinite" keyTimes="0;0.55;0.6;0.7;1"/>
+        <animate attributeName="r" values="8;8;8;20;28" dur="4s" repeatCount="indefinite" keyTimes="0;0.55;0.6;0.7;1"/>
+      </circle>
+    </svg>
+  </div>
+  <div class="hero-spotlight"></div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <div class="eyebrow-dot"></div>
+      Coming soon — join the waitlist
+    </div>
+
+    <h1 class="hero-headline">
+      <span class="line1">Stop</span>
+      <span class="line2">arguing.</span>
+      <span class="line3">Start playing.</span>
+    </h1>
+
+    <p class="hero-sub">
+      <strong>ACE</strong> gives every amateur tennis player professional line-call technology.
+      Challenge any call. Get a verdict in 2 seconds. No arguments. No internet. No excuses.
+    </p>
+
+    <div id="hero-form-wrap">
+      <form class="waitlist-form" onsubmit="handleSignup(event,'hero')">
+        <input class="waitlist-input" type="email" id="hero-email" placeholder="your@email.com" required autocomplete="email">
+        <button class="waitlist-btn" type="submit">Join waitlist</button>
+      </form>
+      <div class="form-success" id="hero-success">
+        <div class="success-icon">🎾</div>
+        <div class="success-title">You're on the list!</div>
+        <div class="success-sub">We'll be in touch when ACE launches. Tell your tennis friends.</div>
+      </div>
+    </div>
+
+    <p class="form-note">No spam. Just a launch notification when ACE is ready.</p>
+
+    <div class="waitlist-count">
+      <div class="count-avatars">
+        <div class="count-avatar" style="background:linear-gradient(135deg,#3d8eff,#6fc)">JK</div>
+        <div class="count-avatar" style="background:linear-gradient(135deg,#ff6b6b,#ffd93d)">SR</div>
+        <div class="count-avatar" style="background:linear-gradient(135deg,#a8edea,#fed6e3)">TM</div>
+        <div class="count-avatar" style="background:linear-gradient(135deg,#dcff45,#3d8eff)">AP</div>
+      </div>
+      <span><span class="count-num" id="counter">247</span> players already on the waitlist</span>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    <div class="scroll-text">Scroll</div>
+  </div>
+</section>
+
+<!-- ============ PROBLEM SECTION ============ -->
+<section class="section-problem">
+  <div class="problem-grid">
+    <div class="problem-left reveal">
+      <span class="section-label">The problem</span>
+      <h2 class="problem-headline">Every player knows this<br><em>argument.</em></h2>
+      <div class="problem-body">
+        <p>You hit a clean winner. Your opponent calls it out. You know it was in. They know it was in. But there's no way to prove it — so the argument goes on for five minutes and ruins the whole match.</p>
+        <p>Hawk-Eye exists. But it costs <strong>£300,000 to install</strong> and only the top 0.1% of players ever use it. Every other player just argues.</p>
+        <p>Until now.</p>
+      </div>
+    </div>
+    <div class="reveal reveal-delay-1">
+      <div class="problem-quote">
+        <div class="quote-text">"I called it out. He said it was in. We literally stopped the match and argued for 10 minutes. It was a club game."</div>
+        <div class="quote-attr">
+          <div class="quote-attr-avatar">JK</div>
+          <div>
+            <div style="font-size:14px;font-weight:500;color:var(--text)">James K.</div>
+            <div style="font-size:12px;color:var(--muted)">Club player · 4 years</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section class="section-how" id="how">
+  <div class="how-inner">
+    <div class="how-header reveal">
+      <span class="section-label">How it works</span>
+      <h2 class="how-title">Three taps.<br><span>One verdict.</span></h2>
+      <p class="how-sub">ACE works like a dashcam for your tennis match. Set it up once, forget about it, call on it when you need it.</p>
+    </div>
+
+    <div class="steps-grid">
+      <div class="step-card reveal">
+        <div class="step-num">01</div>
+        <div class="step-icon">📱</div>
+        <div class="step-title">Set up & record</div>
+        <div class="step-body">Prop your phone against the fence or on a tripod. ACE records the match in the background — a <strong>rolling 60-second buffer</strong>, like a dashcam. You never need to hit record at the right moment.</div>
+      </div>
+      <div class="step-card reveal reveal-delay-1">
+        <div class="step-num">02</div>
+        <div class="step-icon">⚑</div>
+        <div class="step-title">Challenge the call</div>
+        <div class="step-body">Walk up to the phone, tap <strong>Challenge</strong>. ACE scrubs back through the footage, isolates the last shot, and begins tracking the ball using Apple's Vision AI — all on-device, no internet.</div>
+      </div>
+      <div class="step-card reveal reveal-delay-2">
+        <div class="step-num">03</div>
+        <div class="step-icon">✓</div>
+        <div class="step-title">Get the verdict</div>
+        <div class="step-body">In under 2 seconds: <strong>IN or OUT</strong>, the exact distance from the line in centimetres, a confidence score, and a slow-motion replay clip. No argument possible. Back to tennis.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section class="section-features" id="features">
+  <div class="features-header reveal">
+    <span class="section-label">Features</span>
+    <h2 class="features-headline">Everything your<br><em>match needs.</em></h2>
+  </div>
+
+  <div class="features-grid">
+    <!-- Featured card -->
+    <div class="feature-card featured reveal">
+      <div>
+        <div class="feature-tag">Flagship feature</div>
+        <div class="feature-title">AI line-call challenge system</div>
+        <div class="feature-body" style="font-size:15px">
+          <strong>The technology that Wimbledon uses — in your pocket.</strong> ACE uses Apple's Vision framework and a custom-trained Core ML model to track the ball across frames and determine exactly where it landed relative to the court lines.
+          <br><br>Works on <strong>grass, clay, hard court and carpet</strong>. Calibrates to any court in under 60 seconds. Verdict delivered in under 2 seconds, entirely on-device.
+        </div>
+      </div>
+      <div class="feat-visual">
+        <div class="feat-court-mini">
+          <div class="feat-baseline"></div>
+          <div class="feat-trail"></div>
+          <div class="feat-ball"></div>
+          <div class="feat-ring"></div>
+        </div>
+        <div class="feat-verdict">
+          <div class="fv-badge">IN</div>
+          <div class="fv-detail">
+            <div class="fv-dist">3.2cm inside baseline</div>
+            <div class="fv-conf">87% confidence</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature-card reveal">
+      <div class="feature-icon">📊</div>
+      <div class="feature-tag">Match tracking</div>
+      <div class="feature-title">Professional scoring</div>
+      <div class="feature-body">Full score tracking with sets, tiebreaks, super-tiebreaks, and advantage scoring. Serve speed estimates, first-serve percentage, rally length, double faults. <strong>Every stat a coach would track.</strong></div>
+    </div>
+
+    <div class="feature-card reveal reveal-delay-1">
+      <div class="feature-icon">🏆</div>
+      <div class="feature-tag">Social</div>
+      <div class="feature-title">Friends ladder</div>
+      <div class="feature-body">Create a private group with your regular opponents. Every match updates the ladder. Challenge players above you for their rank. <strong>Finally know who actually wins your Sunday sessions.</strong></div>
+    </div>
+
+    <div class="feature-card reveal reveal-delay-2">
+      <div class="feature-icon">📹</div>
+      <div class="feature-tag">Clips</div>
+      <div class="feature-title">Shareable highlight clips</div>
+      <div class="feature-body">Every challenge automatically saves an 8-second slow-motion clip to your camera roll. Share your ace, your winner, your <strong>definitive proof</strong> to the group chat.</div>
+    </div>
+
+    <div class="feature-card reveal">
+      <div class="feature-icon">⚡</div>
+      <div class="feature-tag">Performance</div>
+      <div class="feature-title">Fully offline</div>
+      <div class="feature-body">The entire challenge system runs on your iPhone's Neural Engine — <strong>no internet, no latency, no subscription required for the core features.</strong> Works at any court, anywhere.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ OFFLINE SECTION ============ -->
+<section class="section-offline">
+  <div class="offline-inner">
+    <div class="offline-left reveal">
+      <span class="section-label">The technology</span>
+      <h2 class="offline-headline">Built on<br><span>Apple Silicon.</span><br>Runs on yours.</h2>
+      <p class="offline-body">
+        Every result is computed on your iPhone using the same <strong>Neural Engine chip</strong> that powers Face ID and Portrait Mode. Your match footage never leaves your device. No cloud processing. No privacy trade-offs.
+      </p>
+      <div class="offline-stats">
+        <div class="offline-stat">
+          <div class="offline-stat-num">&lt;2s</div>
+          <div class="offline-stat-label">Verdict time</div>
+        </div>
+        <div class="offline-stat">
+          <div class="offline-stat-num">100%</div>
+          <div class="offline-stat-label">On-device</div>
+        </div>
+        <div class="offline-stat">
+          <div class="offline-stat-num">0</div>
+          <div class="offline-stat-label">Internet needed</div>
+        </div>
+      </div>
+    </div>
+    <div class="tech-chips reveal reveal-delay-1">
+      <div class="tech-chip">
+        <div class="tech-chip-icon">👁️</div>
+        <div class="tech-chip-text">
+          <div class="tech-chip-title">Apple Vision Framework</div>
+          <div class="tech-chip-sub">Object tracking across video frames</div>
+        </div>
+      </div>
+      <div class="tech-chip">
+        <div class="tech-chip-icon">🧠</div>
+        <div class="tech-chip-text">
+          <div class="tech-chip-title">Core ML / Neural Engine</div>
+          <div class="tech-chip-sub">Custom ball detection model, runs locally</div>
+        </div>
+      </div>
+      <div class="tech-chip">
+        <div class="tech-chip-icon">📐</div>
+        <div class="tech-chip-text">
+          <div class="tech-chip-title">ARKit court calibration</div>
+          <div class="tech-chip-sub">One-time setup, any surface type</div>
+        </div>
+      </div>
+      <div class="tech-chip">
+        <div class="tech-chip-icon">🎥</div>
+        <div class="tech-chip-text">
+          <div class="tech-chip-title">AVFoundation rolling buffer</div>
+          <div class="tech-chip-sub">60-second dashcam-style recording loop</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SOCIAL PROOF ============ -->
+<section class="section-social">
+  <div class="social-header reveal">
+    <span class="section-label">Early feedback</span>
+    <h2 class="social-title">Real players.<br><span>Real reactions.</span></h2>
+  </div>
+  <div class="testimonials">
+    <div class="testimonial reveal">
+      <div class="t-stars">★★★★★</div>
+      <p class="t-text">"Finally. I've been waiting for something like this for years. We have <strong>at least one call dispute every single match</strong> at our club. This would end all of them."</p>
+      <div class="t-author">
+        <div class="t-avatar" style="background:linear-gradient(135deg,#3d8eff55,#3d8eff22);color:var(--blue)">MR</div>
+        <div>
+          <div class="t-name">Marcus R.</div>
+          <div class="t-role">Club player, 6 years · London</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial reveal reveal-delay-1">
+      <div class="t-stars">★★★★★</div>
+      <p class="t-text">"I showed my coach the prototype and <strong>he immediately asked when it was on the App Store.</strong> The ladder feature alone would make our whole club switch."</p>
+      <div class="t-author">
+        <div class="t-avatar" style="background:linear-gradient(135deg,#dcff4530,#dcff4510);color:var(--accent)">SP</div>
+        <div>
+          <div class="t-name">Sarah P.</div>
+          <div class="t-role">Tennis coach · Manchester</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial reveal reveal-delay-2">
+      <div class="t-stars">★★★★★</div>
+      <p class="t-text">"The fact that it works offline is a big deal. Half the courts I play on have <strong>no signal at all.</strong> Most apps are useless there. ACE would actually work."</p>
+      <div class="t-author">
+        <div class="t-avatar" style="background:linear-gradient(135deg,#ff6b6b30,#ff6b6b10);color:var(--red)">DK</div>
+        <div>
+          <div class="t-name">Dan K.</div>
+          <div class="t-role">Recreational player · Edinburgh</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRICING ============ -->
+<section class="section-pricing" id="pricing">
+  <div class="pricing-inner">
+    <div class="reveal">
+      <span class="section-label">Pricing</span>
+      <h2 class="pricing-title">Less than a can<br>of balls a month.</h2>
+      <p class="pricing-sub">ACE is free to start. Upgrade when you're hooked.</p>
+    </div>
+    <div class="pricing-cards reveal" style="grid-template-columns:1fr 1fr 1fr">
+      <div class="pricing-card">
+        <div class="pc-name">Starter</div>
+        <div class="pc-price">Free <span>forever</span></div>
+        <div class="pc-desc">For casual players</div>
+        <div class="pc-features">
+          <div class="pc-feat">Score tracking, unlimited</div>
+          <div class="pc-feat"><strong>2 challenges per set</strong></div>
+          <div class="pc-feat">Last 3 matches stored</div>
+          <div class="pc-feat">Join one ladder group</div>
+          <div class="pc-feat">Basic stats</div>
+        </div>
+      </div>
+      <div class="pricing-card featured">
+        <div class="pc-name">Pro ⭐</div>
+        <div class="pc-price">£4.99 <span>/ month</span></div>
+        <div class="pc-desc">For serious players · £39.99/yr</div>
+        <div class="pc-features">
+          <div class="pc-feat"><strong>Unlimited challenges</strong></div>
+          <div class="pc-feat">Full match history & stats</div>
+          <div class="pc-feat">Challenge clip saving & sharing</div>
+          <div class="pc-feat">Create & manage ladder groups</div>
+          <div class="pc-feat">Serve speed tracking</div>
+          <div class="pc-feat">Head-to-head records</div>
+          <div class="pc-feat">iCloud backup & sync</div>
+        </div>
+      </div>
+      <div class="pricing-card" style="border-color:rgba(68,138,255,0.3);background:rgba(68,138,255,0.03)">
+        <div class="pc-name" style="color:#448aff">Club 🏟️</div>
+        <div class="pc-price" style="color:#448aff">£249 <span>/ month</span></div>
+        <div class="pc-desc">For tennis clubs · £2,490/yr</div>
+        <div class="pc-features">
+          <div class="pc-feat">Pro for all members (up to 100)</div>
+          <div class="pc-feat">Club ladder & seasonal tables</div>
+          <div class="pc-feat">Coach analytics dashboard</div>
+          <div class="pc-feat">Branded club profile</div>
+          <div class="pc-feat">Match scheduling</div>
+          <div class="pc-feat">Admin controls & CSV export</div>
+          <div class="pc-feat">30-day free trial</div>
+        </div>
+      </div>
+    </div>
+    <p class="pricing-note reveal">Waitlist members get <strong>3 months Pro free</strong> at launch. Club enquiries: <strong>hello@acetennis.app</strong></p>
+  </div>
+</section>
+
+<!-- ============ FINAL CTA ============ -->
+<section class="section-cta" id="waitlist">
+  <div class="cta-glow"></div>
+  <div class="cta-title reveal">
+    <span>Never lose</span>
+    <span class="big">another argument.</span>
+  </div>
+  <p class="cta-sub reveal">Join the waitlist. Get early access. Get 3 months Pro free at launch.</p>
+  <div class="cta-form-wrap reveal">
+    <form class="waitlist-form" style="max-width:100%" onsubmit="handleSignup(event,'cta')">
+      <input class="waitlist-input" type="email" id="cta-email" placeholder="your@email.com" required autocomplete="email">
+      <button class="waitlist-btn" type="submit">Join waitlist</button>
+    </form>
+    <div class="form-success" id="cta-success">
+      <div class="success-icon">🎾</div>
+      <div class="success-title">You're in!</div>
+      <div class="success-sub">We'll email you when ACE launches. In the meantime, tell your opponent.</div>
+    </div>
+    <p class="cta-note">No spam. No credit card. Just tennis.</p>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="footer-logo">ACE</div>
+  <div class="footer-links">
+    <a href="#how" class="footer-link">How it works</a>
+    <a href="#features" class="footer-link">Features</a>
+    <a href="#pricing" class="footer-link">Pricing</a>
+    <a href="https://instagram.com/acetennis.tech" class="footer-link">Instagram</a>
+    <a href="mailto:ace@acetennis.tech" class="footer-link">Contact</a>
+    <a href="terms.html" class="footer-link">Terms</a>
+    <a href="privacy.html" class="footer-link">Privacy</a>
+  </div>
+  <div class="footer-copy">© 2026 ACE Tennis · acetennis.tech · Coming soon to iOS</div>
+</footer>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+});
+function animateRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+// Animated counter
+let count = 247;
+const counterEl = document.getElementById('counter');
+setInterval(() => {
+  if (Math.random() < 0.3) {
+    count += Math.floor(Math.random() * 2) + 1;
+    counterEl.style.transform = 'scale(1.1)';
+    counterEl.style.color = '#dcff45';
+    setTimeout(() => {
+      counterEl.style.transform = '';
+      counterEl.style.color = '';
+    }, 300);
+    counterEl.textContent = count;
+  }
+}, 8000);
+counterEl.style.transition = 'transform 0.2s, color 0.3s';
+
+// Waitlist signup
+let signups = 0;
+function handleSignup(e, source) {
+  e.preventDefault();
+  const emailEl = document.getElementById(source + '-email');
+  const successEl = document.getElementById(source + '-success');
+  const formEl = emailEl.closest('form');
+  const email = emailEl.value;
+  if (!email) return;
+
+  formEl.style.display = 'none';
+  successEl.classList.add('show');
+
+  // Real signup → Supabase waitlist table (publishable key, insert-only)
+  fetch('https://wdspbfmojkitnzitwpsx.supabase.co/rest/v1/waitlist', {
+    method: 'POST',
+    headers: {
+      'apikey': 'sb_publishable_MKfP8zswGN6ztA03uAIQUA_krhKgfhu',
+      'Authorization': 'Bearer sb_publishable_MKfP8zswGN6ztA03uAIQUA_krhKgfhu',
+      'Content-Type': 'application/json',
+      'Prefer': 'return=minimal'
+    },
+    body: JSON.stringify({ email: email, source: source })
+  }).catch(function(){});
+
+  signups++;
+  count++;
+  counterEl.textContent = count;
+
+  // In a real app: POST to Mailchimp / ConvertKit / Supabase
+  console.log('Waitlist signup:', email);
+}
+
+// Scroll reveal
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+reveals.forEach(el => observer.observe(el));
+
+// Nav active state on scroll
+window.addEventListener('scroll', () => {
+  const nav = document.querySelector('nav');
+  if (window.scrollY > 60) {
+    nav.style.background = 'rgba(6,8,11,0.96)';
+  } else {
+    nav.style.background = 'linear-gradient(180deg, rgba(6,8,11,0.95) 0%, transparent 100%)';
+  }
+});
+</script>
+</body>
+</html>

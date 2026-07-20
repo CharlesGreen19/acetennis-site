@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join a ladder — ACE</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080A0D;--s2:#141920;--border2:rgba(255,255,255,0.12);--accent:#DCFF45;--text:#F2F5F7;--muted:#5A6472;--muted2:#8A95A0}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--muted2);font-family:'Barlow',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{max-width:420px;width:100%;text-align:center}
+.eyebrow{font-family:'Barlow Condensed';font-weight:900;font-size:12px;letter-spacing:0.25em;color:var(--accent);text-transform:uppercase;margin-bottom:8px}
+h1{font-family:'Barlow Condensed';font-weight:800;font-size:34px;color:var(--text);margin-bottom:10px}
+p{font-size:14px;line-height:1.6;margin-bottom:18px}
+.code{font-family:ui-monospace,monospace;font-size:26px;font-weight:700;color:var(--accent);background:rgba(220,255,69,0.07);border:1px solid rgba(220,255,69,0.25);border-radius:14px;padding:14px 20px;letter-spacing:0.12em;margin-bottom:8px;user-select:all}
+.hint{font-size:12px;color:var(--muted);margin-bottom:22px}
+.steps{text-align:left;background:var(--s2);border:1px solid var(--border2);border-radius:16px;padding:18px 20px;font-size:14px}
+.steps b{color:var(--text)} .steps div{margin-bottom:8px}
+.foot{margin-top:22px;font-size:12px;color:var(--muted)} .foot a{color:var(--accent);text-decoration:none}
+</style></head><body><div class="card">
+<div class="eyebrow">ACE · Ladders</div>
+<h1>You're invited</h1>
+<p>Someone wants you on their tennis ladder.</p>
+<div class="code" id="code">— — —</div>
+<div class="hint">tap the code to select it, then copy</div>
+<div class="steps">
+<div><b>1.</b> Get ACE on your iPhone <span id="store">(TestFlight beta — ask your inviter)</span></div>
+<div><b>2.</b> Open <b>Competition → Ladders</b></div>
+<div><b>3.</b> Tap <b>Join with an invite code</b> and paste the code</div>
+</div>
+<div class="foot"><a href="index.html">acetennis.tech</a> · line calls &amp; match stats</div>
+</div>
+<script>
+// Accept /join/CODE (hosted rewrite), ?c=CODE, or #CODE
+var seg = location.pathname.split('/').filter(Boolean).pop();
+var code = new URLSearchParams(location.search).get('c')
+  || (location.hash ? location.hash.slice(1) : null)
+  || (seg && seg !== 'join.html' && seg !== 'join' ? seg : null);
+if (code) document.getElementById('code').textContent = code;
+</script></body></html>
